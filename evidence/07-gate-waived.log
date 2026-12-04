@@ -1,0 +1,10 @@
+$ python -X utf8 scripts/gate_check.py --defects examples/open-defects-waived.json
+上线结论：允许上线
+未关闭缺陷：2 条（阻断 0、严重 1、一般 0、轻微 1）
+未命中任何阻止上线规则。
+已豁免（仍需在上线记录中登记）：
+- B-03 缺陷 UAT-301：验收负责人 已批准，5 天内修复，绕行用例 TC-UAT-301-W1
+可带缺陷上线，需登记技术债：
+- UAT-302（轻微 / P3）：会员列表分页器在 1024 宽度下换行
+
+[exit code: 0]

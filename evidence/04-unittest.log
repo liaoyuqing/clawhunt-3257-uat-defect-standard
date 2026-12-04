@@ -1,0 +1,38 @@
+$ python -X utf8 -m unittest discover -s tests -t . -v
+test_boundary_cases_recompute (tests.test_classify.ClassifyTest.test_boundary_cases_recompute) ... ok
+test_every_example_recomputes (tests.test_classify.ClassifyTest.test_every_example_recomputes) ... ok
+test_every_level_has_two_examples (tests.test_classify.ClassifyTest.test_every_level_has_two_examples) ... ok
+test_money_error_is_blocking_even_for_one_org (tests.test_classify.ClassifyTest.test_money_error_is_blocking_even_for_one_org) ... ok
+test_out_of_range_orgs_rejected (tests.test_classify.ClassifyTest.test_out_of_range_orgs_rejected) ... ok
+test_priority_matrix_covers_all_levels_and_workarounds (tests.test_classify.ClassifyTest.test_priority_matrix_covers_all_levels_and_workarounds) ... ok
+test_generated_blocks_are_in_sync (tests.test_docs.DocsTest.test_generated_blocks_are_in_sync) ... ok
+test_matrix_document_is_current (tests.test_docs.DocsTest.test_matrix_document_is_current) ... ok
+test_release_document_has_all_rule_anchors (tests.test_docs.DocsTest.test_release_document_has_all_rule_anchors) ... ok
+test_standard_document_has_all_anchors (tests.test_docs.DocsTest.test_standard_document_has_all_anchors) ... ok
+test_validation_passes (tests.test_docs.DocsTest.test_validation_passes) ... ok
+test_allowed_sample_allows_with_debt (tests.test_gate.GateTest.test_allowed_sample_allows_with_debt) ... ok
+test_blocked_sample_blocks (tests.test_gate.GateTest.test_blocked_sample_blocks) ... ok
+test_fifteen_general_defects_still_allow (tests.test_gate.GateTest.test_fifteen_general_defects_still_allow) ... ok
+test_more_than_fifteen_general_defects_block (tests.test_gate.GateTest.test_more_than_fifteen_general_defects_block) ... ok
+test_self_reported_severity_is_ignored (tests.test_gate.GateTest.test_self_reported_severity_is_ignored) ... ok
+test_waived_sample_allows (tests.test_gate.GateTest.test_waived_sample_allows) ... ok
+test_waiver_longer_than_seven_days_blocks (tests.test_gate.GateTest.test_waiver_longer_than_seven_days_blocks) ... ok
+test_waiver_without_case_id_blocks (tests.test_gate.GateTest.test_waiver_without_case_id_blocks) ... ok
+test_and_binds_tighter_than_or (tests.test_predicate.PredicateTest.test_and_binds_tighter_than_or) ... ok
+test_bool_field_only_supports_equality (tests.test_predicate.PredicateTest.test_bool_field_only_supports_equality) ... ok
+test_fields_collects_referenced_paths (tests.test_predicate.PredicateTest.test_fields_collects_referenced_paths) ... ok
+test_in_list_and_not (tests.test_predicate.PredicateTest.test_in_list_and_not) ... ok
+test_missing_field_rejected (tests.test_predicate.PredicateTest.test_missing_field_rejected) ... ok
+test_numeric_threshold (tests.test_predicate.PredicateTest.test_numeric_threshold) ... ok
+test_parentheses_override_precedence (tests.test_predicate.PredicateTest.test_parentheses_override_precedence) ... ok
+test_syntax_error_rejected (tests.test_predicate.PredicateTest.test_syntax_error_rejected) ... ok
+test_true_constant_makes_last_level_total (tests.test_predicate.PredicateTest.test_true_constant_makes_last_level_total) ... ok
+test_type_mismatch_rejected (tests.test_predicate.PredicateTest.test_type_mismatch_rejected) ... ok
+test_every_mutation_turns_red (tests.test_reverse.ReverseTest.test_every_mutation_turns_red) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.234s
+
+OK
+
+[exit code: 0]

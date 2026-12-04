@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "note": "边界用例不参与「每级 2 个例子」的计数，专门用来锁定相邻级别的分界与闸门联动。",
+  "cases": [
+    {
+      "id": "X1",
+      "title": "报价单批量导入失败，财务可逐单手工改价",
+      "fictional": true,
+      "scenario": "财务从资源对接导出报价清单批量导入财务系统，导入接口报错，只能在后台逐单手工改价（100 家会员企业受影响）",
+      "module": "resource-deal（资源对接）/ 财务导入",
+      "trace_steps": [
+        "导出 30 条报价记录",
+        "在财务系统执行批量导入",
+        "查看导入结果"
+      ],
+      "actual": "导入接口返回 500，30 条全部失败；手工逐单改价可以完成，但每单约 3 分钟",
+      "expected": "批量导入成功并回写导入批次号",
+      "facts": {
+        "impact_area": "money",
+        "functional": "degraded",
+        "workaround": "partial",
+        "affected_orgs": 100,
+        "data_risk": "none",
+        "manual_repair": true
+      },
+      "expected_severity": "阻断",
+      "expected_priority": "P1",
+      "rationale": "金额影响面直接判阻断，不因有绕行而降级；但存在绕行，优先级落 P1。注意闸门仍按 B-01 阻止上线——优先级只决定修复顺序。"
+    },
+    {
+      "id": "X2",
+      "title": "商机批量指派失败，只能逐条重派",
+      "fictional": true,
+      "scenario": "招商主管把 80 家会员企业的商机批量指派给 6 名业务员，批量指派接口超时",
+      "module": "biz-opportunity（商机流转）/ 批量操作",
+      "trace_steps": [
+        "勾选 80 条商机",
+        "选择 6 名业务员并确认指派",
+        "等待结果并刷新列表"
+      ],
+      "actual": "接口 30 秒超时，80 条商机指派状态未变；逐条重派可以成功，但需要主管手工操作约 40 分钟",
+      "expected": "批量指派在 5 秒内完成，并给出成功与失败清单",
+      "facts": {
+        "impact_area": "core_flow",
+        "functional": "degraded",
+        "workaround": "none",
+        "affected_orgs": 80,
+        "data_risk": "none",
+        "manual_repair": true
+      },
+      "expected_severity": "严重",
+      "expected_priority": "P1",
+      "rationale": "核心流程结果不对且影响 80 家，判严重；按 B-03（严重、≥30 家、无完整绕行）阻止上线，除非按豁免流程批准。"
+    },
+    {
+      "id": "X3",
+      "title": "驾驶舱周报缺少「数据截至时间」标注",
+      "fictional": true,
+      "scenario": "运营把驾驶舱周报导出给 45 家会员企业的对接人，报表页脚没有数据截至时间",
+      "module": "dashboard（管理驾驶舱）/ 周报导出",
+      "trace_steps": [
+        "打开驾驶舱周报",
+        "导出 PDF 并查看页脚",
+        "询问研发本周数据截止到哪一天"
+      ],
+      "actual": "数值与列头都正确，页脚只写「本周」，接收方无法判断数据截止到哪一天，需要口头确认",
+      "expected": "页脚显示「数据截至 2026-12-04 06:00」并由任务时间注入",
+      "facts": {
+        "impact_area": "report",
+        "functional": "intact",
+        "workaround": "partial",
+        "affected_orgs": 45,
+        "data_risk": "none",
+        "manual_repair": false
+      },
+      "expected_severity": "一般",
+      "expected_priority": "P3",
+      "rationale": "数据与功能都正确、只缺标注，按一般级第二条（报表类影响 ≥30 家）命中；45 家未达 50 家，优先级 P3——与 M1（55 家升 P2）对照可见 50 家阈值的作用。"
+    },
+    {
+      "id": "X4",
+      "title": "官网帮助中心图标与新版品牌色不一致",
+      "fictional": true,
+      "scenario": "访客浏览官网帮助中心，页面仍用旧版品牌色图标（全部访客可见）",
+      "module": "official-site（官网）/ 帮助中心",
+      "trace_steps": [
+        "打开帮助中心页面",
+        "对比新版品牌规范",
+        "查看图标颜色"
+      ],
+      "actual": "图标为上一版蓝绿色，与新版品牌色不一致；功能与文案均正常",
+      "expected": "图标使用新版品牌色变量，随主题切换",
+      "facts": {
+        "impact_area": "ui",
+        "functional": "intact",
+        "workaround": "none",
+        "affected_orgs": 100,
+        "data_risk": "none",
+        "manual_repair": false
+      },
+      "expected_severity": "轻微",
+      "expected_priority": "P3",
+      "rationale": "纯观感问题，功能与业务结论正确，判轻微；影响全部访客也不升级，优先级 P3。"
+    },
+    {
+      "id": "X5",
+      "title": "普通运营可看到其他会员企业的合同金额",
+      "fictional": true,
+      "scenario": "会员企业 M-072 的运营账号在合同列表按编号检索时，能看到 M-081 的合同金额",
+      "module": "contract（合同）/ 数据权限",
+      "trace_steps": [
+        "以 M-072 运营账号登录工作台",
+        "在合同列表用编号检索",
+        "查看返回结果中的企业列"
+      ],
+      "actual": "返回了 M-081 的合同记录，含合同金额与付款节点；该账号不属于 M-081",
+      "expected": "只返回本企业数据；跨企业查询返回空并记录审计日志",
+      "facts": {
+        "impact_area": "authz",
+        "functional": "degraded",
+        "workaround": "none",
+        "affected_orgs": 60,
+        "data_risk": "exposure",
+        "manual_repair": false
+      },
+      "expected_severity": "阻断",
+      "expected_priority": "P0",
+      "rationale": "越权可见属于权限影响面叠加数据泄露，双重命中阻断；无绕行，优先级 P0；B-01 与 B-04 同时阻止上线。"
+    },
+    {
+      "id": "X6",
+      "title": "管理驾驶舱首屏加载 18 秒",
+      "fictional": true,
+      "scenario": "运营在早高峰打开管理驾驶舱，首屏加载 18 秒（100 家会员企业数据量）",
+      "module": "dashboard（管理驾驶舱）/ 首屏",
+      "trace_steps": [
+        "清空浏览器缓存",
+        "打开驾驶舱首屏",
+        "记录首屏可交互时间"
+      ],
+      "actual": "首屏可交互时间 18.2 秒，超过 3 秒体验线；切到明细页再返回可命中缓存，缩短到 4 秒",
+      "expected": "首屏可交互时间 ≤3 秒，聚合查询走预计算表",
+      "facts": {
+        "impact_area": "performance",
+        "functional": "degraded",
+        "workaround": "partial",
+        "affected_orgs": 100,
+        "data_risk": "none",
+        "manual_repair": false
+      },
+      "expected_severity": "严重",
+      "expected_priority": "P1",
+      "rationale": "性能问题导致功能可用但体验严重受损，影响 100 家超过 30 家阈值，按严重级第三条命中；优先级 P1，可由 B-03 触发豁免评审。"
+    }
+  ]
+}

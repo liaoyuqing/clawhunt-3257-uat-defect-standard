@@ -1,0 +1,35 @@
+{
+  "case": "允许上线：严重级已取得完整豁免材料",
+  "defects": [
+    {
+      "id": "UAT-301",
+      "title": "Safari 16 下知识库 PDF 附件预览空白",
+      "facts": {
+        "impact_area": "integration",
+        "functional": "degraded",
+        "workaround": "partial",
+        "affected_orgs": 45,
+        "data_risk": "none",
+        "manual_repair": false
+      },
+      "waiver": {
+        "approved": true,
+        "approved_by": "验收负责人",
+        "expires_in_days": 5,
+        "workaround_case": "TC-UAT-301-W1"
+      }
+    },
+    {
+      "id": "UAT-302",
+      "title": "会员列表分页器在 1024 宽度下换行",
+      "facts": {
+        "impact_area": "ui",
+        "functional": "intact",
+        "workaround": "full",
+        "affected_orgs": 20,
+        "data_risk": "none",
+        "manual_repair": false
+      }
+    }
+  ]
+}

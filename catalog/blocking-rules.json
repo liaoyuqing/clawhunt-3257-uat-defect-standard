@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "gate": "release",
+  "decision_labels": {
+    "blocked": "阻止上线",
+    "allowed": "允许上线"
+  },
+  "exemptible_levels": [
+    "一般",
+    "轻微"
+  ],
+  "never_exemptible_areas": [
+    "money",
+    "authz",
+    "data_integrity"
+  ],
+  "scope_note": "闸门对象是「未关闭」缺陷；已关闭指已修复并通过回归，或有验收负责人签字的降级记录，二者都要能在缺陷台账里查到证据。",
+  "rules": [
+    {
+      "id": "B-01",
+      "level": "阻断",
+      "action": "阻止上线",
+      "exemptible": false,
+      "predicate": "severity == '阻断'",
+      "statement": "只要存在任一未关闭的「阻断」级缺陷，一律阻止上线；优先级高低不参与该判定。",
+      "evidence_required": [
+        "复现步骤与截图或录屏",
+        "受影响会员企业清单",
+        "修复后的回归记录"
+      ]
+    },
+    {
+      "id": "B-02",
+      "level": "P0",
+      "action": "阻止上线",
+      "exemptible": false,
+      "predicate": "severity == '阻断' and workaround == 'none'",
+      "statement": "任一未关闭的 P0 缺陷（阻断且无绕行）阻止上线；这是独立于 B-01 的第二道闸，防止等级被手工下调后漏网。",
+      "evidence_required": [
+        "P0 缺陷单与处理记录",
+        "绕行方案不存在的说明",
+        "修复后的回归记录"
+      ]
+    },
+    {
+      "id": "B-03",
+      "level": "严重",
+      "action": "阻止上线",
+      "exemptible": true,
+      "waiver_max_days": 7,
+      "waiver_requires": [
+        "验收负责人书面批准",
+        "绕行方案及其验收用例编号",
+        "上线后 7 天内的修复日期"
+      ],
+      "predicate": "severity == '严重' and affected_orgs >= 30 and workaround != 'full'",
+      "statement": "严重级且影响 ≥30 家会员企业、绕行不完整时阻止上线；只有满足三条豁免材料并经验收负责人批准才可例外。",
+      "evidence_required": [
+        "影响会员企业数量与抽样清单",
+        "绕行方案与验收用例",
+        "豁免批准记录与修复日期"
+      ]
+    },
+    {
+      "id": "B-04",
+      "level": "阻断",
+      "action": "阻止上线",
+      "exemptible": false,
+      "predicate": "impact_area in ['money','authz'] or data_risk in ['loss','corruption','exposure']",
+      "statement": "涉及资金金额、权限越权、数据丢失/损坏/泄露的任何缺陷一律阻止上线；这是领域红线，即使被误判为一般级也照样拦下。",
+      "evidence_required": [
+        "资金或权限影响的核对记录",
+        "数据修复与复核记录",
+        "回归用例执行结果"
+      ]
+    },
+    {
+      "id": "B-05",
+      "level": "一般",
+      "action": "阻止上线",
+      "exemptible": false,
+      "aggregate": {
+        "type": "count_level",
+        "level": "一般",
+        "threshold": 15
+      },
+      "statement": "未关闭的「一般」级缺陷累计超过 15 条时阻止上线：单条可以带缺陷上线，但成片的一般缺陷说明质量闸没过。",
+      "evidence_required": [
+        "技术债台账导出",
+        "修复里程碑与责任人"
+      ]
+    }
+  ],
+  "release_checklist": [
+    "导出未关闭缺陷台账，逐条标注严重程度与优先级（由本仓库引擎判定，不采信手填等级）",
+    "跑一次闸门判定：python scripts/gate_check.py --defects <未关闭清单>，确认结论为允许上线",
+    "对每条豁免核对批准人、期限（≤7 天）与绕行验收用例编号",
+    "把可带缺陷上线的一般、轻微条目登记技术债台账，指定修复里程碑",
+    "确认资金、权限、数据三类领域红线条目全部关闭，且回归有记录",
+    "上线评审记录里附上闸门判定输出与缺陷台账导出"
+  ]
+}

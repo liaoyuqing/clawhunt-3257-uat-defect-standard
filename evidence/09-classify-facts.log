@@ -1,0 +1,7 @@
+$ python -X utf8 scripts/classify_defect.py --facts examples/facts-sample.json
+[classify] 自定义事实
+          事实：{"impact_area": "report", "functional": "intact", "workaround": "none", "affected_orgs": 55, "data_risk": "none", "manual_repair": false}
+          严重程度：一般（命中 S3：functional == 'degraded' or (affected_orgs >= 30 and impact_area in ['report','performance'])）
+          优先级：P2（命中条件：severity == '严重' or (severity == '一般' and affected_orgs >= 50)）
+
+[exit code: 0]

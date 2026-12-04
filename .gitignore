@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+REQUIREMENT.md
+session-id.txt
+REVIEW.md

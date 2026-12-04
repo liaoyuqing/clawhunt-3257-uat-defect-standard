@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "field_notes": {
+    "impact_area": "影响面对应的业务领域：money 资金金额 / authz 权限与越权 / data_integrity 数据一致性 / core_flow 核心流程 / integration 对接集成 / report 报表与导出 / performance 性能 / ui 界面文案与样式",
+    "functional": "功能受损程度：blocked 完全不可用 / degraded 可用但结果或路径不对 / intact 功能正确，仅观感问题",
+    "workaround": "绕行方案：none 无 / partial 有但代价高（需人工修数、换系统、逐条重录） / full 有且成本低（换浏览器、手工补录一次）",
+    "affected_orgs": "受影响的会员企业数量（本项目共 100 家会员企业）",
+    "data_risk": "数据风险：none / loss 丢失 / corruption 损坏或错值 / exposure 越权可见或泄露",
+    "manual_repair": "是否需要人工修数或人工重建关系才能恢复"
+  },
+  "order_note": "按 阻断 → 严重 → 一般 → 轻微 顺序逐条求值，首个命中即为结论；末级条件恒真，因此不会出现无结论的缺陷。",
+  "levels": [
+    {
+      "id": "S1",
+      "name": "阻断",
+      "en": "blocker",
+      "definition": "让资金金额出错、让权限越界、让数据丢失/损坏/泄露，或让核心流程对受影响用户完全不可用且没有绕行方案的缺陷。",
+      "criteria": "impact_area in ['money','authz'] or data_risk in ['loss','corruption','exposure'] or (functional == 'blocked' and workaround == 'none')",
+      "criteria_text": "满足任一：① 影响面为资金金额或权限越权；② 产生数据丢失、损坏或越权可见；③ 功能完全不可用且无绕行方案。",
+      "handling": "当日修复；修复前冻结相关入口或回滚到上一版本。",
+      "examples": [
+        {
+          "fictional": true,
+          "id": "B1",
+          "title": "年度场地服务报价单金额被二次换算",
+          "scenario": "招商业务员为会员企业 M-014 生成「年度场地服务包」报价单，基础服务费录入 100000 元",
+          "module": "resource-deal（资源对接）/ quote",
+          "trace_steps": [
+            "业务员打开会员企业 M-014 的资源对接工单",
+            "选择「年度场地服务包」，基础服务费填 100000（元）",
+            "点击「生成报价单」"
+          ],
+          "actual": "报价单总额显示 10000000 元，比录入值大 100 倍；数据库 amount_cents 存 10000000 分，展示层又乘了 100",
+          "expected": "报价单总额显示 100000 元；分与元的换算只在展示层做一次",
+          "facts": {
+            "impact_area": "money",
+            "functional": "degraded",
+            "workaround": "none",
+            "affected_orgs": 100,
+            "data_risk": "none",
+            "manual_repair": false
+          },
+          "expected_severity": "阻断",
+          "expected_priority": "P0",
+          "why_not_neighbour": "金额错误直接命中阻断级的资金影响面，不因受影响家数少而降级；只要报价单可能被会员看到或进入合同，就按阻断处理，绕行方案的有无只影响优先级。"
+        },
+        {
+          "fictional": true,
+          "id": "B2",
+          "title": "会员端与工作台登录态互相覆盖导致无限重定向",
+          "scenario": "会员企业 M-031 的管理员先在小程序会员端登录，30 分钟内再打开工作台",
+          "module": "auth / 单点登录",
+          "trace_steps": [
+            "以 M-031 管理员账号在小程序会员端登录",
+            "在同一浏览器打开工作台并点击「进入控制台」",
+            "等待跳转完成"
+          ],
+          "actual": "页面在登录页与控制台之间反复跳转，浏览器提示重定向次数过多，工作台无法进入",
+          "expected": "直接进入工作台首页；会员端与工作台共享同一会话，登录态只由服务端下发",
+          "facts": {
+            "impact_area": "core_flow",
+            "functional": "blocked",
+            "workaround": "none",
+            "affected_orgs": 100,
+            "data_risk": "none",
+            "manual_repair": false
+          },
+          "expected_severity": "阻断",
+          "expected_priority": "P0",
+          "why_not_neighbour": "功能完全不可用且没有可用绕行（清理 Cookie 只能进入一次），命中阻断级第三条；受影响面是全部会员企业，同时满足 P0。"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "严重",
+      "en": "critical",
+      "definition": "没有达到阻断，但功能完全不可用只能靠绕行、必须人工修数才能恢复，或功能可用而结果不对且影响面达到 30 家会员企业、落在核心流程或对接集成上的缺陷。",
+      "criteria": "functional == 'blocked' or manual_repair or (functional == 'degraded' and (affected_orgs >= 30 or impact_area in ['core_flow','integration']))",
+      "criteria_text": "不满足阻断，且满足任一：① 功能完全不可用但存在绕行；② 必须人工修数或人工重建关系才能恢复；③ 功能可用但结果或路径不对，且影响 ≥30 家会员企业或落在核心流程、对接集成。",
+      "handling": "本迭代内修复；上线前必须有回归结论。",
+      "examples": [
+        {
+          "fictional": true,
+          "id": "C1",
+          "title": "商机状态机允许「已签约」直接跳回「跟进中」且不回滚计数",
+          "scenario": "会员企业 M-057 的商机在签约后被业务员误操作回退状态，驾驶舱签约数与 CRM 详情不一致（同批共 45 家会员企业出现同类回退）",
+          "module": "biz-opportunity（商机流转）/ CRM 同步",
+          "trace_steps": [
+            "以业务员账号打开已签约商机 OPP-2210",
+            "在状态下拉框选择「跟进中」并保存",
+            "刷新驾驶舱「本月签约数」卡片"
+          ],
+          "actual": "状态回退成功，但驾驶舱仍按已签约计数，两侧数字相差 1；需要人工核对后改数",
+          "expected": "「已签约」不允许直接回退，必须走变更单流程，并同步两侧计数",
+          "facts": {
+            "impact_area": "data_integrity",
+            "functional": "degraded",
+            "workaround": "partial",
+            "affected_orgs": 45,
+            "data_risk": "none",
+            "manual_repair": true
+          },
+          "expected_severity": "严重",
+          "expected_priority": "P1",
+          "why_not_neighbour": "没有资金或越权影响、也没有数据丢失，所以不是阻断；但需要人工修数才能恢复，且影响 45 家达到 30 家阈值，按严重级的两条独立理由同时命中。"
+        },
+        {
+          "fictional": true,
+          "id": "C2",
+          "title": "Safari 16 下知识库附件预览空白",
+          "scenario": "运营人员在 Safari 16 打开知识库 SOP 文档的 PDF 附件预览（该批 25 家会员企业中约 18 名运营使用 Safari）",
+          "module": "knowledge-base（知识库）/ 附件预览",
+          "trace_steps": [
+            "用 Safari 16.6 打开知识库文档 KB-118",
+            "点击「预览」查看 PDF 附件",
+            "等待 10 秒"
+          ],
+          "actual": "预览区域空白且无报错提示；下载到本地后可以正常打开",
+          "expected": "预览区渲染 PDF 前 3 页，与 Chrome、Edge 下行为一致",
+          "facts": {
+            "impact_area": "integration",
+            "functional": "degraded",
+            "workaround": "full",
+            "affected_orgs": 25,
+            "data_risk": "none",
+            "manual_repair": false
+          },
+          "expected_severity": "严重",
+          "expected_priority": "P2",
+          "why_not_neighbour": "功能可用但路径不对，落在对接集成的浏览器 PDF 渲染链路上，命中严重级第三条；有低成本绕行且影响 25 家不到 30 家，优先级落 P2。"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "一般",
+      "en": "major",
+      "definition": "没有达到严重，但功能可用而结果或路径不对，或报表、性能类问题影响到 30 家以上会员企业的缺陷。",
+      "criteria": "functional == 'degraded' or (affected_orgs >= 30 and impact_area in ['report','performance'])",
+      "criteria_text": "不满足以上两级，且满足任一：① 功能可用但结果或路径不对；② 报表、导出或性能问题影响 ≥30 家会员企业。",
+      "handling": "排期修复，可带缺陷上线但需登记技术债。",
+      "examples": [
+        {
+          "fictional": true,
+          "id": "M1",
+          "title": "驾驶舱「会员活跃度」导出 CSV 列顺序与页面不一致",
+          "scenario": "运营负责人每周导出会员活跃度报表给 55 家会员企业的对接人",
+          "module": "dashboard（管理驾驶舱）/ 报表导出",
+          "trace_steps": [
+            "打开驾驶舱「会员活跃度」",
+            "点击「导出 CSV」",
+            "用表格软件打开下载文件，对比页面列顺序"
+          ],
+          "actual": "CSV 列头与数值一一对应、内容正确，但列顺序为「企业、活跃度、最近登录」，页面为「企业、最近登录、活跃度」",
+          "expected": "CSV 列顺序与页面一致，或在导出说明中固定列顺序",
+          "facts": {
+            "impact_area": "report",
+            "functional": "intact",
+            "workaround": "none",
+            "affected_orgs": 55,
+            "data_risk": "none",
+            "manual_repair": false
+          },
+          "expected_severity": "一般",
+          "expected_priority": "P2",
+          "why_not_neighbour": "数据与列头都正确，功能本身未受损，所以不是严重；但报表类问题影响 55 家达到 30 家阈值，按一般级的第二条命中。"
+        },
+        {
+          "fictional": true,
+          "id": "M2",
+          "title": "小程序会员端资源对接卡片在小屏被按钮遮挡",
+          "scenario": "会员用 iPhone SE（375×667）在小程序会员端浏览「资源对接」列表（涉及 12 家会员企业的小屏用户）",
+          "module": "miniprogram-member（小程序会员端）/ 资源对接",
+          "trace_steps": [
+            "用 iPhone SE 机型预览小程序会员端",
+            "进入「资源对接」列表",
+            "查看第 2 条卡片的标题与「立即对接」按钮"
+          ],
+          "actual": "标题被截断为一行并显示省略号，底部「立即对接」按钮压住卡片最后一行文字",
+          "expected": "标题最多两行完整显示，按钮固定在卡片底部且不遮挡正文",
+          "facts": {
+            "impact_area": "ui",
+            "functional": "degraded",
+            "workaround": "partial",
+            "affected_orgs": 12,
+            "data_risk": "none",
+            "manual_repair": false
+          },
+          "expected_severity": "一般",
+          "expected_priority": "P3",
+          "why_not_neighbour": "可用但版式错误、遮挡正文，按一般级第一条（degraded）命中；影响 12 家不到 50 家，优先级落 P3。"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "轻微",
+      "en": "minor",
+      "definition": "功能与业务结论都正确，只影响观感、文案、默认值或操作习惯的缺陷。",
+      "criteria": "true",
+      "criteria_text": "不满足以上三级：功能结果正确，只影响观感、文案、默认值或操作习惯。",
+      "handling": "随版本批量修复，不单独占用迭代资源。",
+      "examples": [
+        {
+          "fictional": true,
+          "id": "N1",
+          "title": "官网页脚版权年份仍为 2024",
+          "scenario": "访客浏览官网任意页面底部",
+          "module": "official-site（官网）/ 页脚",
+          "trace_steps": [
+            "打开官网首页",
+            "滚动到页脚",
+            "查看版权行"
+          ],
+          "actual": "显示「© 2024 会员空间平台」，实际当前年份为 2026",
+          "expected": "显示当前年份，且年份由构建变量注入而非硬编码",
+          "facts": {
+            "impact_area": "ui",
+            "functional": "intact",
+            "workaround": "none",
+            "affected_orgs": 100,
+            "data_risk": "none",
+            "manual_repair": false
+          },
+          "expected_severity": "轻微",
+          "expected_priority": "P3",
+          "why_not_neighbour": "仅文案过时，功能与业务结论都不受影响，按轻微级命中；影响面再大也不升级，因为严重级与一般级的条件都要求功能受损或报表性能受影响。"
+        },
+        {
+          "fictional": true,
+          "id": "N2",
+          "title": "后台会员列表不记忆上次排序",
+          "scenario": "运营每天多次进入后台会员列表，习惯按「最近登录」排序（约 30 家会员企业的对接运营）",
+          "module": "admin（管理后台）/ 会员列表",
+          "trace_steps": [
+            "进入后台会员列表",
+            "切换排序为「最近登录」",
+            "离开页面后重新进入"
+          ],
+          "actual": "排序回到默认的「创建时间倒序」，需要每次重新选择",
+          "expected": "记住上次排序（用户偏好或 URL 参数），重新进入时保持",
+          "facts": {
+            "impact_area": "ui",
+            "functional": "intact",
+            "workaround": "full",
+            "affected_orgs": 30,
+            "data_risk": "none",
+            "manual_repair": false
+          },
+          "expected_severity": "轻微",
+          "expected_priority": "P3",
+          "why_not_neighbour": "只影响操作习惯，查询结果本身正确，按轻微级命中；影响 30 家也不会升级到一般，因为一般级要求功能受损或报表性能受影响。"
+        }
+      ]
+    }
+  ]
+}

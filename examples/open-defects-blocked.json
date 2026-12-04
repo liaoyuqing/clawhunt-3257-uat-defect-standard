@@ -1,0 +1,65 @@
+{
+  "case": "阻止上线：阻断级 + 红线 + 严重级无豁免",
+  "defects": [
+    {
+      "id": "UAT-101",
+      "title": "年度场地服务报价单金额被二次换算",
+      "facts": {
+        "impact_area": "money",
+        "functional": "degraded",
+        "workaround": "none",
+        "affected_orgs": 100,
+        "data_risk": "none",
+        "manual_repair": false
+      }
+    },
+    {
+      "id": "UAT-102",
+      "title": "会员端与工作台登录态互相覆盖导致无限重定向",
+      "facts": {
+        "impact_area": "core_flow",
+        "functional": "blocked",
+        "workaround": "none",
+        "affected_orgs": 100,
+        "data_risk": "none",
+        "manual_repair": false
+      }
+    },
+    {
+      "id": "UAT-103",
+      "title": "运营角色可查看其他会员企业的合同金额",
+      "facts": {
+        "impact_area": "authz",
+        "functional": "degraded",
+        "workaround": "partial",
+        "affected_orgs": 8,
+        "data_risk": "exposure",
+        "manual_repair": false
+      }
+    },
+    {
+      "id": "UAT-104",
+      "title": "驾驶舱签约数与 CRM 详情不一致，需人工改数",
+      "facts": {
+        "impact_area": "data_integrity",
+        "functional": "degraded",
+        "workaround": "partial",
+        "affected_orgs": 45,
+        "data_risk": "none",
+        "manual_repair": true
+      }
+    },
+    {
+      "id": "UAT-105",
+      "title": "官网页脚年份写错",
+      "facts": {
+        "impact_area": "ui",
+        "functional": "intact",
+        "workaround": "none",
+        "affected_orgs": 100,
+        "data_risk": "none",
+        "manual_repair": false
+      }
+    }
+  ]
+}

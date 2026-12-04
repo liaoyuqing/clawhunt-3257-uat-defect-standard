@@ -1,0 +1,7 @@
+$ python -X utf8 scripts/classify_defect.py --example B1
+[classify] B1 年度场地服务报价单金额被二次换算
+          事实：{"impact_area": "money", "functional": "degraded", "workaround": "none", "affected_orgs": 100, "data_risk": "none", "manual_repair": false}
+          严重程度：阻断（命中 S1：impact_area in ['money','authz'] or data_risk in ['loss','corruption','exposure'] or (functional == 'blocked' and workaround == 'none')）
+          优先级：P0（命中条件：severity == '阻断' and workaround == 'none'）
+
+[exit code: 0]

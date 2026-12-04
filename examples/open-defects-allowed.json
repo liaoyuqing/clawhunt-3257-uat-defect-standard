@@ -1,0 +1,53 @@
+{
+  "case": "允许上线：只剩一般级与轻微级缺陷",
+  "defects": [
+    {
+      "id": "UAT-201",
+      "title": "会员活跃度报表导出列顺序与页面不一致",
+      "facts": {
+        "impact_area": "report",
+        "functional": "intact",
+        "workaround": "none",
+        "affected_orgs": 55,
+        "data_risk": "none",
+        "manual_repair": false
+      }
+    },
+    {
+      "id": "UAT-202",
+      "title": "小屏下资源对接卡片标题截断、按钮压字",
+      "facts": {
+        "impact_area": "ui",
+        "functional": "degraded",
+        "workaround": "partial",
+        "affected_orgs": 12,
+        "data_risk": "none",
+        "manual_repair": false
+      }
+    },
+    {
+      "id": "UAT-203",
+      "title": "官网页脚年份写错",
+      "facts": {
+        "impact_area": "ui",
+        "functional": "intact",
+        "workaround": "none",
+        "affected_orgs": 100,
+        "data_risk": "none",
+        "manual_repair": false
+      }
+    },
+    {
+      "id": "UAT-204",
+      "title": "后台会员列表不记住上次排序方式",
+      "facts": {
+        "impact_area": "ui",
+        "functional": "intact",
+        "workaround": "full",
+        "affected_orgs": 30,
+        "data_risk": "none",
+        "manual_repair": false
+      }
+    }
+  ]
+}

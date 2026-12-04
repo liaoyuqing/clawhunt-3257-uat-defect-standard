@@ -1,0 +1,5 @@
+$ python -X utf8 scripts/render_matrix.py --check
+[check] 正文标记块与 catalog 一致
+[check] 生成文件 docs/generated/defect-matrix.md 与 catalog 一致
+
+[exit code: 0]

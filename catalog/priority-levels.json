@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "order_note": "按 P0 → P1 → P2 → P3 顺序逐条求值，首个命中即为结论；严重程度由引擎先算好，再作为事实注入优先级求值。",
+  "levels": [
+    {
+      "name": "P0",
+      "definition": "上线阻断、当日必须修复：让全部或大部分会员企业处于不可用、错钱或数据风险中的缺陷。",
+      "criteria": "severity == '阻断' and workaround == 'none'",
+      "criteria_text": "严重程度为阻断，且没有可用绕行方案。",
+      "response": "2 小时内响应，当日（≤8 小时）修复并回归",
+      "severity_relation": "只可能来自「阻断」级；严重及以下即使影响全部会员企业也不会进入 P0。",
+      "affected_users_relation": "通常覆盖全部 100 家会员企业；若阻断级只影响少数企业，仍因资金、权限或数据性质判 P0。",
+      "workaround_relation": "要求无可用绕行；存在低成本绕行时降为 P1，但严重程度仍是阻断、仍阻止上线。",
+      "examples": [
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "name": "P1",
+      "definition": "本迭代内必须修复，未修复则不能按计划上线。",
+      "criteria": "severity == '阻断' or (severity == '严重' and affected_orgs >= 30 and workaround != 'full')",
+      "criteria_text": "阻断级（含已有绕行的情形），或严重级且影响 ≥30 家会员企业、绕行不完整。",
+      "response": "4 小时内响应，3 个工作日内修复；上线前必须有回归结论",
+      "severity_relation": "来自「阻断」级（有绕行）或「严重」级（影响 ≥30 家且绕行不完整）；一般与轻微不可能进入 P1。",
+      "affected_users_relation": "严重级要求 ≥30 家会员企业；阻断级不受影响家数限制，1 家也算。",
+      "workaround_relation": "严重级要求绕行不完整（none 或 partial）；有完整绕行时降为 P2。",
+      "examples": [
+        "C1"
+      ]
+    },
+    {
+      "name": "P2",
+      "definition": "本迭代内排期修复，不阻止上线但必须登记并给出修复里程碑。",
+      "criteria": "severity == '严重' or (severity == '一般' and affected_orgs >= 50)",
+      "criteria_text": "严重级（有完整绕行或影响不足 30 家），或一般级且影响 ≥50 家会员企业。",
+      "response": "当个迭代内排期，随版本发布修复",
+      "severity_relation": "严重级的最低优先级；一般级的影响面足够大时也可进入 P2。",
+      "affected_users_relation": "一般级需要 ≥50 家会员企业才升到 P2；不足 50 家留在 P3。",
+      "workaround_relation": "绕行方案不影响本级的判定，只影响修复紧迫度描述。",
+      "examples": [
+        "C2",
+        "M1"
+      ]
+    },
+    {
+      "name": "P3",
+      "definition": "可延后到后续版本，随版本迭代批量处理。",
+      "criteria": "true",
+      "criteria_text": "不满足以上三级：一般级且影响不足 50 家，或全部轻微级。",
+      "response": "进入技术债台账，随版本批量修复",
+      "severity_relation": "轻微级的唯一去处；一般级在影响面不足 50 家时也落在这里。",
+      "affected_users_relation": "影响家数不改变结论；轻微级即使是全部会员可见也不升级。",
+      "workaround_relation": "绕行方案不影响本级的判定。",
+      "examples": [
+        "M2",
+        "N1",
+        "N2"
+      ]
+    }
+  ]
+}
